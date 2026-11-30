@@ -390,7 +390,7 @@ function exCard(ex,w,d,s){
    const pr=rirNum(px.rir),tg=pd&&rng(pd.rir);
    if(ex.prog==="d"){const top=rng(pd&&pd.sets[0]&&pd.sets[0].r);const reps=String(px.r||"").split(/[\/,\s]+/).map(parseFloat).filter(n=>!isNaN(n));
     if(top&&reps.length&&reps.every(n=>n>=top[1]))hint="You hit the top of the rep range on every set last week. Add 5 lb (2.5–5 for dumbbells or cables).";}
-   else if(pr!=null&&tg){if(pr>=tg[1]+2)hint="Last week ran 2+ RIR easier than planned. A modest bump (+5–10 lb) is fair if the technique was clean.";else if(pr<tg[0]-0.5)hint="Last week ran harder than planned. Repeat last week's load instead of adding."}}}
+   else if(pr!=null&&tg){if(pr>=tg[1]+2)hint="Last week ran 2+ RIR easier than planned. A modest bump (+5–10 lb) is fair if the technique was clean.";else if(pr<=tg[0]-1.5)hint="Last week ran well over 1 RIR harder than planned. Repeat last week's load instead of adding."}}}
  const rirLbl=ex.top?"How hard was the top set? (RIR)":"RIR on the last set";
  const plan=ex.sets[0]?(ex.prog==="d"?ew:ex.sets[0].w):"";
  return`<section class="card" data-x="${ex.id}">
