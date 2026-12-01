@@ -213,8 +213,7 @@ function trainDay(w,d){const i=w-1,tr=TR[i];
   X("bn_bd","Bench press: backdowns",{sets:S(3,BNT[i]-35,BDR[i],"Backdown"),rir:"2–3",rest:180,cue:"Same touch point every rep. Set 3 is new this cycle."}),
   X("wpu","Weighted pull-up (overhand)",{kind:"belt",sets:S(3,70,"6–8"),rir:"1–3",rest:150,prog:"d",cue:"Full elbow extension at the bottom, no leg swing. Add 5 lb once you hit 8/8/8."}),
   X("row","Bent-over barbell row",{warm:[[135,6,1]],sets:S(3,165,"10–12"),rir:"2–3",rest:120,prog:"d",cue:"Fixed hinge, pull to the lower abdomen, controlled lowering. No torso swing on the late reps."}),
-  X("tri","Triceps extension",{kind:"cable",sets:S(2,null,"10–15"),rir:"1–2",rest:75,prog:"d",cue:C.tri}),
-  X("shrug","One-arm dumbbell shrug",{kind:"db",sets:S(2,null,"12–15/side"),rir:"1–2",rest:60,prog:"d",cue:"Right side first, then match the reps on the left. Shoulder straight up toward the ear, 1-second hold at the top, full drop at the bottom. No rolling. Pick a weight that leaves 1–2 reps at 15."})]};
+  X("tri","Triceps extension",{kind:"cable",sets:S(2,null,"10–15"),rir:"1–2",rest:75,prog:"d",cue:C.tri})]};
  if(d===2){const ss=S(2,null,"10–15");if(w===1)ss[1].opt=true;
   return{title:"Lower hypertrophy",pills:[`Paused squat ${PSQ[i]}×8–10×3`,"Quads, hams, calves"],ex:[
   X("psq","Paused back squat (2 s)",{warm:WU.sql(PSQ[i]),sets:S(3,PSQ[i],"8–10"),rir:"2–3",rest:180,lift:"Paused squat",cue:"A real 2-second pause in the hole every rep. Brace each rep, short resets at the top, hips and chest rise together."}),
@@ -459,7 +458,7 @@ function render(){chips();progress();ROs.forEach(r=>r.disconnect());ROs.length=0
 /* ===== STATS ===== */
 const ROs=[];
 const LC=[["sq_top",0,"Squat","#3d8fe8"],["bn_top",1,"Bench","#e0802a"],["dl_top",4,"Deadlift","#b85fe0"]];
-const CAT={squat:["sq_top","sq_bd","psq","ssq","d_sq","d_psq","d_sq2"],bench:["bn_top","bn_bd","sbn","cgb","inc","d_bn","d_bn2","d_inc"],hinge:["dl_top","dl_bd","rdl","d_dl","d_rdl"],press:["ohp","d_ohp"],back:["wpu","row","dbrow","chin","crow","shrug","d_row","d_dbrow","d_crow","d_pu","d_chin"],legs:["ext","hc","calf","sissy","d_ext","d_hc","d_calf"]};
+const CAT={squat:["sq_top","sq_bd","psq","ssq","d_sq","d_psq","d_sq2"],bench:["bn_top","bn_bd","sbn","cgb","inc","d_bn","d_bn2","d_inc"],hinge:["dl_top","dl_bd","rdl","d_dl","d_rdl"],press:["ohp","d_ohp"],back:["wpu","row","dbrow","chin","crow","d_row","d_dbrow","d_crow","d_pu","d_chin"],legs:["ext","hc","calf","sissy","d_ext","d_hc","d_calf"]};
 const CATN={squat:"Squats",bench:"Bench + incline",hinge:"Deadlift + RDL",press:"Overhead press",back:"Back",legs:"Leg + calf accessories",arms:"Arms + delts"};
 const QUAD=["sq_top","sq_bd","psq","ssq","ext","sissy"];
 function catOf(id){for(const k in CAT)if(CAT[k].includes(id))return k;return"arms"}
