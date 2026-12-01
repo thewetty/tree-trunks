@@ -206,19 +206,20 @@ function trainDay(w,d){const i=w-1,tr=TR[i];
   X("sq_bd","Back squat: backdowns",{sets:S(2,SQT[i]-30,BDR[i],"Backdown"),rir:"2–3",rest:180,cue:"Same depth as the top set. If the top set was a grind, take 10 lb off here."}),
   X("rdl","Romanian deadlift",{warm:WU.rdl,sets:S(2,280,"8–10"),rir:"2–3",rest:150,prog:"d",cue:"Stop where the hamstring stretch and pelvis stay consistent, not at max shin depth. Neutral neck at the top."}),
   X("ext","Leg extension",{kind:"mach",sets:S(3,null,"12–20"),rir:"1–2",rest:75,prog:"d",cue:C.ext}),
-  X("calf","Supported single-leg calf raise",{kind:"bw",sets:S(3,null,"8–15/leg"),rir:"1–2",rest:60,prog:"d",cue:"Stable non-slip step, hold the support, full stretch, pause at the top. Add a dumbbell once 15s are easy."})]};
+  X("calf","Supported single-leg calf raise",{kind:"bw",sets:S(3,null,"8–15/leg"),rir:"1–2",rest:60,prog:"d",cue:"Flat, stable step: a plate stack, a 2x6 or a stair, not the round rack pipe. Hold the rack lightly for balance only. 2-second pause at the bottom stretch, 1-second squeeze at the top, no bouncing. Once you hit 15 with 1–2 RIR, hold a dumbbell in the same-side hand."})]};
  if(d===1)return{title:"Bench strength",pills:[`Bench ${BNT[i]}×${BNR[i]}`,`RIR ${tr}`,`Backdowns ${BNT[i]-35}×${BDR[i]}×3`],ex:[
   X("bn_top","Bench press: top set",{warm:WU.bn(BNT[i]),sets:S(1,BNT[i],BNR[i],"Top set"),rir:tr,rest:240,top:1,lift:"Bench",cue:"Your arch, your leg drive, butt on the bench, touch just below the pecs. Watch bar speed on the last rep. Safeties or a spotter."}),
   X("bn_bd","Bench press: backdowns",{sets:S(3,BNT[i]-35,BDR[i],"Backdown"),rir:"2–3",rest:180,cue:"Same touch point every rep. Set 3 is new this cycle."}),
   X("wpu","Weighted pull-up (overhand)",{kind:"belt",sets:S(3,70,"6–8"),rir:"1–3",rest:150,prog:"d",cue:"Full elbow extension at the bottom, no leg swing. Add 5 lb once you hit 8/8/8."}),
   X("row","Bent-over barbell row",{warm:[[135,6,1]],sets:S(3,165,"10–12"),rir:"2–3",rest:120,prog:"d",cue:"Fixed hinge, pull to the lower abdomen, controlled lowering. No torso swing on the late reps."}),
-  X("tri","Triceps extension",{kind:"cable",sets:S(2,null,"10–15"),rir:"1–2",rest:75,prog:"d",cue:C.tri})]};
+  X("tri","Triceps extension",{kind:"cable",sets:S(2,null,"10–15"),rir:"1–2",rest:75,prog:"d",cue:C.tri}),
+  X("shrug","One-arm dumbbell shrug",{kind:"db",sets:S(2,null,"12–15/side"),rir:"1–2",rest:60,prog:"d",cue:"Right side first, then match the reps on the left. Shoulder straight up toward the ear, 1-second hold at the top, full drop at the bottom. No rolling. Pick a weight that leaves 1–2 reps at 15."})]};
  if(d===2){const ss=S(2,null,"10–15");if(w===1)ss[1].opt=true;
   return{title:"Lower hypertrophy",pills:[`Paused squat ${PSQ[i]}×8–10×3`,"Quads, hams, calves"],ex:[
   X("psq","Paused back squat (2 s)",{warm:WU.sql(PSQ[i]),sets:S(3,PSQ[i],"8–10"),rir:"2–3",rest:180,lift:"Paused squat",cue:"A real 2-second pause in the hole every rep. Brace each rep, short resets at the top, hips and chest rise together."}),
   X("ext","Leg extension",{kind:"mach",sets:S(3,null,"12–20"),rir:"1–2",rest:75,prog:"d",cue:C.ext}),
   X("hc","Hamstring curl",{kind:"mach",sets:S(3,null,"10–15"),rir:"1–2",rest:75,prog:"d",cue:C.hc}),
-  X("calf","Calf raise",{kind:"mach",sets:S(3,null,"12–20"),rir:"1–2",rest:60,prog:"d",cue:"Full stretch at the bottom, pause at the top, no bouncing."}),
+  X("calf","Calf raise",{kind:"mach",sets:S(3,null,"12–20"),rir:"1–2",rest:60,prog:"d",cue:"2-second pause at the bottom stretch, 1-second squeeze at the top, no bouncing. Keep pressure through the big toe so the ankle does not roll out."}),
   X("sissy","Rack-assisted sissy squat (extra)",{kind:"bw",sets:ss,rir:"~3",rest:90,cue:"Extra volume on top of the extensions. Steady rack assist, 2–3 s down, a knee depth you're comfortable with. Log the tendon tomorrow."})]};}
  if(d===3)return{title:"Upper hypertrophy",pills:["Incline 8–12×3","OHP 8–10×3","Double progression"],ex:[
   X("inc","Incline barbell bench",{warm:WU.inc(200),sets:S(3,200,"8–12"),rir:"2–3",rest:150,prog:"d",lift:"Incline",cue:"First lift of the day. Same setup as flat bench. Add 5 lb once you hit 12/12/12."}),
@@ -232,7 +233,7 @@ function trainDay(w,d){const i=w-1,tr=TR[i];
   X("ssq","Back squat: volume",{warm:WU.ssq(SSQ[i]),sets:S(2,SSQ[i],"8"),rir:"2–3",rest:150,lift:"Friday squat",cue:"These should be real work. If 8 reps leave 5+ in the tank, add 10–20 lb next week. If they grind, hold the load."}),
   X("ext","Leg extension",{kind:"mach",sets:S(2,null,"12–20"),rir:"1–2",rest:75,prog:"d",cue:C.ext}),
   X("hc","Hamstring curl",{kind:"mach",sets:S(3,null,"10–15"),rir:"1–2",rest:75,prog:"d",cue:C.hc}),
-  X("calf","Seated or standing calf raise",{kind:"mach",sets:S(3,null,"10–15"),rir:"1–2",rest:60,prog:"d",cue:"Third calf day of the week. Use a different angle from Wednesday if you can: seated if Wednesday was standing. Full stretch, 1-second pause at the top."})]};
+  X("calf","Seated or standing calf raise",{kind:"mach",sets:S(3,null,"10–15"),rir:"1–2",rest:60,prog:"d",cue:"Third calf day of the week. Use a different angle from Wednesday if you can: seated if Wednesday was standing. 2-second stretch pause, 1-second squeeze at the top."})]};
  return{title:"Bench volume + arms",pills:[`Bench ${SBN[i]}×8×4`,"Close-grip 2×8–10","Back + arms"],ex:[
   X("sbn","Bench press: volume",{warm:WU.bn(SBN[i]),sets:S(4,SBN[i],"8"),rir:"2–3",rest:150,lift:"Saturday bench",cue:"Eight-rep sets with the same arch and touch point. The fourth set is new this cycle."}),
   X("cgb","Close-grip bench press",{sets:S(2,215,"8–10"),rir:"2–3",rest:150,prog:"d",lift:"Close-grip bench",cue:"Hands about shoulder-width (index fingers near the smooth part of the knurl), elbows tucked a bit more, same arch and touch point slightly lower on the chest. Triceps and lockout work for the 405 goal. Add 5 lb once you hit 10/10."}),
@@ -448,7 +449,7 @@ function render(){chips();progress();ROs.forEach(r=>r.disconnect());ROs.length=0
 /* ===== STATS ===== */
 const ROs=[];
 const LC=[["sq_top",0,"Squat","#3d8fe8"],["bn_top",1,"Bench","#e0802a"],["dl_top",4,"Deadlift","#b85fe0"]];
-const CAT={squat:["sq_top","sq_bd","psq","ssq","d_sq","d_psq","d_sq2"],bench:["bn_top","bn_bd","sbn","cgb","inc","d_bn","d_bn2","d_inc"],hinge:["dl_top","dl_bd","rdl","d_dl","d_rdl"],press:["ohp","d_ohp"],back:["wpu","row","dbrow","chin","crow","d_row","d_dbrow","d_crow","d_pu","d_chin"],legs:["ext","hc","calf","sissy","d_ext","d_hc","d_calf"]};
+const CAT={squat:["sq_top","sq_bd","psq","ssq","d_sq","d_psq","d_sq2"],bench:["bn_top","bn_bd","sbn","cgb","inc","d_bn","d_bn2","d_inc"],hinge:["dl_top","dl_bd","rdl","d_dl","d_rdl"],press:["ohp","d_ohp"],back:["wpu","row","dbrow","chin","crow","shrug","d_row","d_dbrow","d_crow","d_pu","d_chin"],legs:["ext","hc","calf","sissy","d_ext","d_hc","d_calf"]};
 const CATN={squat:"Squats",bench:"Bench + incline",hinge:"Deadlift + RDL",press:"Overhead press",back:"Back",legs:"Leg + calf accessories",arms:"Arms + delts"};
 const QUAD=["sq_top","sq_bd","psq","ssq","ext","sissy"];
 function catOf(id){for(const k in CAT)if(CAT[k].includes(id))return k;return"arms"}
