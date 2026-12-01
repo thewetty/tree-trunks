@@ -1,6 +1,6 @@
 // Service worker: keeps a copy of the app on the phone so it opens with no signal.
 // When you change any file, bump VERSION (v1 -> v2) so phones pick up the new copy.
-const VERSION = "v3";
+const VERSION = "v4";
 const CACHE = "tree-trunks-" + VERSION;
 const FILES = ["./", "index.html", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];

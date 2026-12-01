@@ -46,6 +46,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pbar{max-width:760px;margin:6px auto 0;display:flex;align-items:center;gap:10px;padding-bottom:8px}
 .pbar .track{flex:1;height:8px;background:#0e1626;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
 .pbar .fill{height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--ok));transition:width .25s}
+.ptime{font-variant-numeric:tabular-nums}.ptime.live{color:var(--acc)!important}
 .pbar span{font-size:13px;color:var(--mute);white-space:nowrap;font-weight:600}
 main{max-width:760px;margin:0 auto;padding:12px max(12px,env(safe-area-inset-left)) 0}
 .hero{background:linear-gradient(140deg,#16284a,#121c30 70%);border:1px solid #2c4470;border-radius:20px;padding:16px}
@@ -160,7 +161,7 @@ textarea.out{width:100%;min-height:220px;border-radius:12px;border:1px solid var
   </div>
   <div class="rail" id="weeks" aria-label="Week"></div>
   <div class="rail" id="days" aria-label="Day"></div>
-  <div class="pbar"><div class="track"><div class="fill" id="pfill"></div></div><span id="ptxt">0/0 sets</span></div>
+  <div class="pbar"><div class="track"><div class="fill" id="pfill"></div></div><span id="ptxt">0/0 sets</span><span id="ptime" class="ptime"></span></div>
 </header>
 <main id="main"></main>
 <div class="timer" id="timer"><div class="in">
@@ -374,8 +375,17 @@ function chips(){
  const on=$("#days .chip.on");if(on&&on.scrollIntoView)try{on.scrollIntoView({block:"nearest",inline:"center"})}catch(e){}
 }
 const st0=k=>L[k]||blank();
+const LIVE_GAP=45*60e3;
+function reqDone(w,d,s){const ss=sets(P[w][d]).filter(x=>!x.opt);return ss.length&&ss.every(x=>s.c[x.id])}
+function dur(w,d){const s=st0(dk(w,d));if(!s.t0)return null;const done=reqDone(w,d,s);const live=!done&&Date.now()-(s.t1||s.t0)<LIVE_GAP;return{ms:Math.max(0,(live?Date.now():(s.t1||s.t0))-s.t0),live,done,t0:s.t0,t1:s.t1||s.t0}}
+function hms(ms){const t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return h?h+":"+String(m).padStart(2,"0")+":"+String(x).padStart(2,"0"):m+":"+String(x).padStart(2,"0")}
+function clock(ts){const d=new Date(ts);let h=d.getHours(),m=d.getMinutes();const ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+String(m).padStart(2,"0")+" "+ap}
+function updTime(){const el=$("#ptime");if(!el)return;const r=view==="w"?dur(cw,cd):null;if(!r){el.textContent="";el.className="ptime";return}
+ el.textContent=(r.live?"Time ":"Took ")+hms(r.ms);el.className="ptime"+(r.live?" live":"");
+ const ln=$("#tline");if(ln)ln.textContent=`Workout time ${hms(r.ms)}${r.live?" and counting":""} · first set ticked ${clock(r.t0)}${r.live?"":", last "+clock(r.t1)}`}
+setInterval(updTime,1000);
 function progress(){const k=dk(cw,cd),s=st0(k);const ss=sets(P[cw][cd]).filter(x=>!x.opt);const dn=ss.filter(x=>s.c[x.id]).length;const pc=ss.length?Math.round(dn/ss.length*100):0;
- $("#pfill").style.width=pc+"%";$("#ptxt").textContent=dn+"/"+ss.length+" sets · "+pc+"%"}
+ $("#pfill").style.width=pc+"%";$("#ptxt").textContent=dn+"/"+ss.length+" sets · "+pc+"%";updTime()}
 const RIRS=["0","0.5","1","1.5","2","2.5","3","4","5+"];
 function exCard(ex,w,d,s){
  const ew=effW(ex,w,d);const x=s.x[ex.id]||{};
@@ -420,7 +430,7 @@ function renderWorkout(){const D=P[cw][cd],k=dk(cw,cd),s=st0(k),t=dateOf(cw,cd);
  ${D.ex.map(ex=>exCard(ex,cw,cd,s)).join("")}
  <section class="card"><h3>Session notes</h3><label class="f" style="margin-top:8px">How it went, anything to tell the next coach<textarea data-d="notes" placeholder="e.g. Top set moved fast. Knee 1/10 next morning.">${esc(dd.notes)}</textarea></label>
  <label class="sw2"><input type="checkbox" id="auto" ${autoRest?"checked":""}> Start the rest timer automatically when I tick a working set</label>
- <div class="btns"><button class="btn danger" id="resetDay">Reset this day</button></div></section>
+ <p class="muted" id="tline">The workout clock starts when you tick your first set and stops at your last.</p><div class="btns"><button class="btn danger" id="resetDay">Reset this day</button></div></section>
  ${j?`<section class="card jp"><div class="muted">日本語 mini-lesson</div><div class="k">${j[0]}</div><div class="r">${j[1]} · ${j[2]}</div><p class="s">${j[3]}</p><p class="muted">${j[4]}<br>${j[5]}</p></section>`:""}`;
 }
 function liftRows(id,d,name){const out=[];
@@ -443,7 +453,7 @@ function renderLog(){let ses=0,tot=0;for(let w=1;w<=7;w++)for(let d=0;d<6;d++){c
  <section class="card"><h3>Backup and reset</h3><p class="muted">Restore from a JSON backup, or erase the whole cycle.</p>
  <div class="btns"><label class="btn" style="display:inline-flex;align-items:center">Import JSON<input type="file" id="imp" accept=".json,application/json" hidden></label><button class="btn danger" id="eraseAll">Erase cycle</button></div></section>
  <section class="card"><h3>Where your data lives</h3><p class="muted">Only in this browser on this phone. Nothing is uploaded anywhere. Deleting the Home Screen app, or clearing Safari's website data, erases it, so download the JSON backup every week or so. To move to a new phone, import that backup there.</p></section>`}
-function render(){chips();progress();ROs.forEach(r=>r.disconnect());ROs.length=0;if(view==="w")renderWorkout();else if(view==="s")renderStats();else renderLog()}
+function render(){chips();progress();ROs.forEach(r=>r.disconnect());ROs.length=0;if(view==="w")renderWorkout();else if(view==="s")renderStats();else renderLog();updTime()}
 
 
 /* ===== STATS ===== */
@@ -455,12 +465,12 @@ const QUAD=["sq_top","sq_bd","psq","ssq","ext","sissy"];
 function catOf(id){for(const k in CAT)if(CAT[k].includes(id))return k;return"arms"}
 function setVol(ex,x,j,w,d){if(ex.kind==="bw"&&!(x&&parseFloat(x.w)))return 0;const wt=parseFloat(x&&x.w)||(ex.prog==="d"?effW(ex,w,d):ex.sets[j].w)||0;if(!wt)return 0;
  const parts=String((x&&x.r)||"").split(/[\/,\s]+/).map(parseFloat).filter(n=>!isNaN(n));const reps=parts.length?parts[Math.min(j,parts.length-1)]:(parseFloat(ex.sets[j].r)||0);return wt*reps*(ex.kind==="db"?2:1)}
-function crunch(){const o={total:0,wk:[0,0,0,0,0,0,0],cat:{},sets:0,ses:0,quad:0,calf:0,day:{v:0,k:""},heavy:{w:0,t:""},bw:[],e1:{}};
+function crunch(){const o={tm:{sum:0,n:0,max:0,k:""},total:0,wk:[0,0,0,0,0,0,0],cat:{},sets:0,ses:0,quad:0,calf:0,day:{v:0,k:""},heavy:{w:0,t:""},bw:[],e1:{}};
  for(let w=1;w<=7;w++)for(let d=0;d<6;d++){const D=P[w][d],k=dk(w,d),s=st0(k);let dv=0,any=false;
   for(const ex of D.ex){const x=s.x[ex.id];ex.sets.forEach((q,j)=>{if(!s.c[ex.id+".s"+j])return;any=true;o.sets++;const v=setVol(ex,x,j,w,d);dv+=v;const c=catOf(ex.id);o.cat[c]=(o.cat[c]||0)+v;
     if(QUAD.includes(ex.id)||ex.id==="d_sq"||ex.id==="d_psq"||ex.id==="d_ext")o.quad++;if(ex.id.endsWith("calf"))o.calf++;
     if(ex.kind==="bar"){const wt=parseFloat(x&&x.w)||(ex.prog==="d"?effW(ex,w,d):q.w)||0;if(wt>o.heavy.w)o.heavy={w:wt,t:ex.name.split(":")[0]+", "+nice(dateOf(w,d))}}})}
-  if(any)o.ses++;o.wk[w-1]+=dv;o.total+=dv;if(dv>o.day.v)o.day={v:dv,k:D.title+", "+nice(dateOf(w,d))};
+  if(any)o.ses++;{const du=dur(w,d);if(du&&du.done&&du.ms>60e3){o.tm.sum+=du.ms;o.tm.n++;if(du.ms>o.tm.max){o.tm.max=du.ms;o.tm.k=nice(dateOf(w,d))}}}o.wk[w-1]+=dv;o.total+=dv;if(dv>o.day.v)o.day={v:dv,k:D.title+", "+nice(dateOf(w,d))};
   const b=parseFloat((s.d||{}).bw);if(b)o.bw.push([(w-1)*6+d,b])}
  for(const [id,d] of LC){o.e1[id]=[];for(let w=1;w<=6;w++){const x=st0(dk(w,d)).x[id]||{};const ex=P[w][d].ex.find(e=>e.id===id);const v=e1(x.w||ex.sets[0].w,String(x.r||"").split("/")[0],rirNum(x.rir));if(v&&(x.r))o.e1[id].push([w-1,v])}}
  return o}
@@ -505,6 +515,9 @@ function renderStats(){const o=crunch();const bwRef=o.bw.length?o.bw[o.bw.length
   <div class="stat"><b>${o.quad}</b><span>quad sets</span></div>
   <div class="stat"><b>${o.calf}</b><span>calf sets</span></div>
   <div class="stat"><b>${o.day.v?kfmt(o.day.v):"—"}</b><span>biggest day${o.day.v?" · "+esc(o.day.k):""}</span></div>
+  <div class="stat"><b>${o.tm.n?hms(o.tm.sum/o.tm.n):"—"}</b><span>average workout</span></div>
+  <div class="stat"><b>${o.tm.max?hms(o.tm.max):"—"}</b><span>longest workout${o.tm.max?" · "+esc(o.tm.k):""}</span></div>
+  <div class="stat"><b>${o.tm.sum?(o.tm.sum/36e5).toFixed(1)+" h":"—"}</b><span>total time training</span></div>
  </div></section>
  <section class="card"><h3>Volume by week</h3><p class="muted">Pounds lifted on ticked working sets. Tap a bar for the exact number.</p>
   <div class="cols">${o.wk.map((v,i)=>`<button class="col" data-cap="${i===6?"Deload":"Week "+(i+1)}: ${fmt(v)} lb"><span class="cv">${v?kfmt(v):""}</span><span class="cb" style="height:${v?Math.max(3,v/maxW*100):0}%"></span><span class="cx">${i===6?"DL":"W"+(i+1)}</span></button>`).join("")}</div>
@@ -535,6 +548,7 @@ function md(){const L2=[];L2.push('# Cycle 5 "Operation Tree Trunks": training l
   const dd=s.d||{};const ci=[dd.bw&&"BW "+dd.bw+" lb",dd.sl&&"sleep "+dd.sl+" h",dd.neck&&"neck "+dd.neck+"/10",dd.knee&&"knee "+dd.knee+"/10",dd.pre&&"pre-workout: "+dd.pre].filter(Boolean);if(ci.length)L2.push("Check-in: "+ci.join(" · "));
   for(const ex of D.ex){const x=s.x[ex.id]||{};const n=ex.sets.filter((_,j)=>s.c[ex.id+".s"+j]).length;const pw=ex.prog==="d"?effW(ex,w,d):ex.sets[0].w;
    L2.push(`- ${ex.name}: planned ${pw?(ex.kind==="belt"?"+":"")+pw+" × ":""}${ex.sets[0].r} × ${ex.sets.length}${ex.rir?" (RIR "+ex.rir+")":""} | sets ticked ${n}/${ex.sets.length}${x.w||x.r?` | logged ${x.w||"—"} × ${x.r||"—"}`:""}${x.rir?" @ RIR "+x.rir:""}${x.n?" | note: "+x.n:""}`)}
+  const du=dur(w,d);if(du)L2.push(`Workout time: ${hms(du.ms)} (first ticked set ${clock(du.t0)}, last ${clock(du.t1)}${du.done?"":", session not finished"})`);
   if(dd.notes)L2.push("Notes: "+dd.notes)}
  return L2.join("\n")}
 const js=()=>JSON.stringify({app:"treetrunks-c5",version:1,exportedAt:new Date().toISOString(),start:"2026-11-30",days:L},null,1);
@@ -563,9 +577,9 @@ $("#days").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(
 $(".tps").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(b)startT(+b.dataset.t)});
 const M=$("#main");
 M.addEventListener("change",e=>{const t=e.target;const k=dk(cw,cd);
- if(t.dataset.s){const s=st(k);if(t.checked)s.c[t.dataset.s]=1;else delete s.c[t.dataset.s];t.closest(".set").classList.toggle("on",t.checked);touch(k);progress();chips();
+ if(t.dataset.s){const s=st(k);if(t.checked){s.c[t.dataset.s]=1;const now=Date.now();if(!s.t0)s.t0=now;s.t1=now}else{delete s.c[t.dataset.s];if(!Object.keys(s.c).length){delete s.t0;delete s.t1}}t.closest(".set").classList.toggle("on",t.checked);touch(k);progress();chips();
   if(t.checked&&t.dataset.rest&&autoRest)startT(+t.dataset.rest);
-  const ss=sets(P[cw][cd]).filter(x=>!x.opt);if(t.checked&&ss.every(x=>s.c[x.id]))toast("Session complete. Log your top-set RIR if you haven't.");return}
+  const ss=sets(P[cw][cd]).filter(x=>!x.opt);if(t.checked&&ss.every(x=>s.c[x.id])){const r=dur(cw,cd);toast("Session complete"+(r?" in "+hms(r.ms):"")+". Log your top-set RIR if you haven't.")}return}
  if(t.id==="auto"){autoRest=t.checked;try{localStorage.setItem(LK+":auto",autoRest?"1":"0")}catch(e){}return}
  if(t.id==="imp"&&t.files&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);const days=o&&o.days;if(!days||typeof days!=="object")throw 0;let n=0;
    for(const k in days){if(!/^w[1-7]-(mon|tue|wed|thu|fri|sat)$/.test(k))continue;const v=days[k]||{};L[k]={c:v.c&&typeof v.c==="object"?v.c:{},x:v.x&&typeof v.x==="object"?v.x:{},d:v.d&&typeof v.d==="object"?v.d:{},u:0};touch(k);n++}
