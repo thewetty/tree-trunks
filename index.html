@@ -430,7 +430,9 @@ function renderWorkout(){const D=P[cw][cd],k=dk(cw,cd),s=st0(k),t=dateOf(cw,cd);
  <section class="card"><h3>Session notes</h3><label class="f" style="margin-top:8px">How it went, anything to tell the next coach<textarea data-d="notes" placeholder="e.g. Top set moved fast. Knee 1/10 next morning.">${esc(dd.notes)}</textarea></label>
  <label class="sw2"><input type="checkbox" id="auto" ${autoRest?"checked":""}> Start the rest timer automatically when I tick a working set</label>
  <p class="muted" id="tline">The workout clock starts when you tick your first set and stops at your last.</p>
- <div class="lr" style="margin-top:6px"><label class="f">Fix workout time (h:mm)<input id="tfix" inputmode="numeric" placeholder="1:10"></label><div style="display:flex;align-items:flex-end;gap:6px"><button class="btn" id="tfixGo" style="flex:1">Set time</button><button class="btn" id="tfixClr" title="Go back to the automatic clock">Auto</button></div></div><div class="btns"><button class="btn danger" id="resetDay">Reset this day</button></div></section>
+ <div class="muted" style="margin-top:8px;font-weight:600">Fix workout time</div>
+ <div class="lr" style="grid-template-columns:repeat(2,minmax(0,1fr))"><label class="f">Hours<input id="tfixH" type="number" inputmode="numeric" min="0" max="9" placeholder="1"></label><label class="f">Minutes<input id="tfixM" type="number" inputmode="numeric" min="0" max="59" placeholder="10"></label></div>
+ <div class="btns" style="margin-top:6px"><button class="btn" id="tfixGo" style="flex:1">Set time</button><button class="btn" id="tfixClr" title="Go back to the automatic clock">Auto</button></div><div class="btns"><button class="btn danger" id="resetDay">Reset this day</button></div></section>
  ${j?`<section class="card jp"><div class="muted">日本語 mini-lesson</div><div class="k">${j[0]}</div><div class="r">${j[1]} · ${j[2]}</div><p class="s">${j[3]}</p><p class="muted">${j[4]}<br>${j[5]}</p></section>`:""}`;
 }
 function liftRows(id,d,name){const out=[];
@@ -592,9 +594,9 @@ M.addEventListener("click",e=>{const t=e.target;const k=dk(cw,cd);
  if(t.dataset.rir!=null){const id=t.closest("[data-x]").dataset.x;const s=st(k);const cur=(s.x[id]||{}).rir;const v=cur===t.dataset.rir?"":t.dataset.rir;s.x[id]=Object.assign({},s.x[id],{rir:v});touch(k);
   t.parentNode.querySelectorAll(".rc").forEach(b=>b.classList.toggle("on",b.dataset.rir===v));return}
  if(t.dataset.pre!=null){const s=st(k);const v=(s.d||{}).pre===t.dataset.pre?"":t.dataset.pre;s.d=Object.assign({},s.d,{pre:v});touch(k);t.parentNode.querySelectorAll(".rc").forEach(b=>b.classList.toggle("on",b.dataset.pre===v));return}
- if(t.id==="tfixGo"){const v=($("#tfix").value||"").trim();const m=v.match(/^(\d+):(\d{1,2})$/);const mins=m?(+m[1])*60+(+m[2]):(/^\d+$/.test(v)?+v:NaN);
-  if(!(mins>0&&mins<600)){toast("Type the time as h:mm, like 1:10");return}
-  const s=st(k);const now=Date.now();if(!s.t0){s.t1=now;s.t0=now-mins*60e3}else s.t1=s.t0+mins*60e3;s.tl=1;touch(k);updTime();$("#tfix").value="";toast("Workout time set to "+hms(mins*60e3));return}
+ if(t.id==="tfixGo"){const hv=$("#tfixH").value.trim(),mv=$("#tfixM").value.trim();const mins=(hv?+hv:0)*60+(mv?+mv:0);
+  if(!(Number.isFinite(mins)&&mins>0&&mins<600)){toast("Enter hours and minutes, like 1 and 10");return}
+  const s=st(k);const now=Date.now();if(!s.t0){s.t1=now;s.t0=now-mins*60e3}else s.t1=s.t0+mins*60e3;s.tl=1;touch(k);updTime();$("#tfixH").value="";$("#tfixM").value="";toast("Workout time set to "+hms(mins*60e3));return}
  if(t.id==="tfixClr"){const s=st(k);if(s.tl){delete s.tl;touch(k);updTime();toast("Back to the automatic clock")}return}
  if(t.id==="resetDay"){confirmBox("Reset this day?","Clears every tick, log entry and note for "+nice(dateOf(cw,cd))+".",()=>{L[k]=blank();touch(k);render();toast("Day reset")});return}
  if(t.id==="eraseAll"){confirmBox("Erase the whole cycle?","Clears every tick, log entry and note for all 42 sessions, on every synced device. Export a backup first if you might want it.",()=>{for(let w=1;w<=7;w++)for(let d=0;d<6;d++){const kk=dk(w,d);if(L[kk]){L[kk]=blank();touch(kk)}}render();toast("Cycle erased")});return}
