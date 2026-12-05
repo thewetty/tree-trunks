@@ -376,12 +376,12 @@ function chips(){
 const st0=k=>L[k]||blank();
 const LIVE_GAP=45*60e3;
 function reqDone(w,d,s){const ss=sets(P[w][d]).filter(x=>!x.opt);return ss.length&&ss.every(x=>s.c[x.id])}
-function dur(w,d){const s=st0(dk(w,d));if(!s.t0)return null;const done=reqDone(w,d,s);const live=!done&&Date.now()-(s.t1||s.t0)<LIVE_GAP;return{ms:Math.max(0,(live?Date.now():(s.t1||s.t0))-s.t0),live,done,t0:s.t0,t1:s.t1||s.t0}}
+function dur(w,d){const s=st0(dk(w,d));if(!s.t0)return null;const done=reqDone(w,d,s);const live=!s.tl&&!done&&Date.now()-(s.t1||s.t0)<LIVE_GAP;return{ms:Math.max(0,(live?Date.now():(s.t1||s.t0))-s.t0),live,done,t0:s.t0,t1:s.t1||s.t0}}
 function hms(ms){const t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return h?h+":"+String(m).padStart(2,"0")+":"+String(x).padStart(2,"0"):m+":"+String(x).padStart(2,"0")}
 function clock(ts){const d=new Date(ts);let h=d.getHours(),m=d.getMinutes();const ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+String(m).padStart(2,"0")+" "+ap}
 function updTime(){const el=$("#ptime");if(!el)return;const r=view==="w"?dur(cw,cd):null;if(!r){el.textContent="";el.className="ptime";return}
- el.textContent=(r.live?"Time ":"Took ")+hms(r.ms);el.className="ptime"+(r.live?" live":"");
- const ln=$("#tline");if(ln)ln.textContent=`Workout time ${hms(r.ms)}${r.live?" and counting":""} · first set ticked ${clock(r.t0)}${r.live?"":", last "+clock(r.t1)}`}
+ el.textContent=(r.live?"Time ":"Took ")+hms(r.ms);const sx=st0(dk(cw,cd));el.className="ptime"+(r.live?" live":"");
+ const ln=$("#tline");if(ln)ln.textContent=(sx.tl?`Workout time ${hms(r.ms)} (set by hand)`:`Workout time ${hms(r.ms)}${r.live?" and counting":""} · first set ticked ${clock(r.t0)}${r.live?"":", last "+clock(r.t1)}`)}
 setInterval(updTime,1000);
 function progress(){const k=dk(cw,cd),s=st0(k);const ss=sets(P[cw][cd]).filter(x=>!x.opt);const dn=ss.filter(x=>s.c[x.id]).length;const pc=ss.length?Math.round(dn/ss.length*100):0;
  $("#pfill").style.width=pc+"%";$("#ptxt").textContent=dn+"/"+ss.length+" sets · "+pc+"%";updTime()}
@@ -429,7 +429,8 @@ function renderWorkout(){const D=P[cw][cd],k=dk(cw,cd),s=st0(k),t=dateOf(cw,cd);
  ${D.ex.map(ex=>exCard(ex,cw,cd,s)).join("")}
  <section class="card"><h3>Session notes</h3><label class="f" style="margin-top:8px">How it went, anything to tell the next coach<textarea data-d="notes" placeholder="e.g. Top set moved fast. Knee 1/10 next morning.">${esc(dd.notes)}</textarea></label>
  <label class="sw2"><input type="checkbox" id="auto" ${autoRest?"checked":""}> Start the rest timer automatically when I tick a working set</label>
- <p class="muted" id="tline">The workout clock starts when you tick your first set and stops at your last.</p><div class="btns"><button class="btn danger" id="resetDay">Reset this day</button></div></section>
+ <p class="muted" id="tline">The workout clock starts when you tick your first set and stops at your last.</p>
+ <div class="lr" style="margin-top:6px"><label class="f">Fix workout time (h:mm)<input id="tfix" inputmode="numeric" placeholder="1:10"></label><div style="display:flex;align-items:flex-end;gap:6px"><button class="btn" id="tfixGo" style="flex:1">Set time</button><button class="btn" id="tfixClr" title="Go back to the automatic clock">Auto</button></div></div><div class="btns"><button class="btn danger" id="resetDay">Reset this day</button></div></section>
  ${j?`<section class="card jp"><div class="muted">日本語 mini-lesson</div><div class="k">${j[0]}</div><div class="r">${j[1]} · ${j[2]}</div><p class="s">${j[3]}</p><p class="muted">${j[4]}<br>${j[5]}</p></section>`:""}`;
 }
 function liftRows(id,d,name){const out=[];
@@ -576,7 +577,7 @@ $("#days").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(
 $(".tps").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(b)startT(+b.dataset.t)});
 const M=$("#main");
 M.addEventListener("change",e=>{const t=e.target;const k=dk(cw,cd);
- if(t.dataset.s){const s=st(k);if(t.checked){s.c[t.dataset.s]=1;const now=Date.now();if(!s.t0)s.t0=now;s.t1=now}else{delete s.c[t.dataset.s];if(!Object.keys(s.c).length){delete s.t0;delete s.t1}}t.closest(".set").classList.toggle("on",t.checked);touch(k);progress();chips();
+ if(t.dataset.s){const s=st(k);if(t.checked){s.c[t.dataset.s]=1;const now=Date.now();if(!s.t0)s.t0=now;if(!s.tl)s.t1=now}else{delete s.c[t.dataset.s];if(!Object.keys(s.c).length){delete s.t0;delete s.t1;delete s.tl}}t.closest(".set").classList.toggle("on",t.checked);touch(k);progress();chips();
   if(t.checked&&t.dataset.rest&&autoRest)startT(+t.dataset.rest);
   const ss=sets(P[cw][cd]).filter(x=>!x.opt);if(t.checked&&ss.every(x=>s.c[x.id])){const r=dur(cw,cd);toast("Session complete"+(r?" in "+hms(r.ms):"")+". Log your top-set RIR if you haven't.")}return}
  if(t.id==="auto"){autoRest=t.checked;try{localStorage.setItem(LK+":auto",autoRest?"1":"0")}catch(e){}return}
@@ -591,6 +592,10 @@ M.addEventListener("click",e=>{const t=e.target;const k=dk(cw,cd);
  if(t.dataset.rir!=null){const id=t.closest("[data-x]").dataset.x;const s=st(k);const cur=(s.x[id]||{}).rir;const v=cur===t.dataset.rir?"":t.dataset.rir;s.x[id]=Object.assign({},s.x[id],{rir:v});touch(k);
   t.parentNode.querySelectorAll(".rc").forEach(b=>b.classList.toggle("on",b.dataset.rir===v));return}
  if(t.dataset.pre!=null){const s=st(k);const v=(s.d||{}).pre===t.dataset.pre?"":t.dataset.pre;s.d=Object.assign({},s.d,{pre:v});touch(k);t.parentNode.querySelectorAll(".rc").forEach(b=>b.classList.toggle("on",b.dataset.pre===v));return}
+ if(t.id==="tfixGo"){const v=($("#tfix").value||"").trim();const m=v.match(/^(\d+):(\d{1,2})$/);const mins=m?(+m[1])*60+(+m[2]):(/^\d+$/.test(v)?+v:NaN);
+  if(!(mins>0&&mins<600)){toast("Type the time as h:mm, like 1:10");return}
+  const s=st(k);const now=Date.now();if(!s.t0){s.t1=now;s.t0=now-mins*60e3}else s.t1=s.t0+mins*60e3;s.tl=1;touch(k);updTime();$("#tfix").value="";toast("Workout time set to "+hms(mins*60e3));return}
+ if(t.id==="tfixClr"){const s=st(k);if(s.tl){delete s.tl;touch(k);updTime();toast("Back to the automatic clock")}return}
  if(t.id==="resetDay"){confirmBox("Reset this day?","Clears every tick, log entry and note for "+nice(dateOf(cw,cd))+".",()=>{L[k]=blank();touch(k);render();toast("Day reset")});return}
  if(t.id==="eraseAll"){confirmBox("Erase the whole cycle?","Clears every tick, log entry and note for all 42 sessions, on every synced device. Export a backup first if you might want it.",()=>{for(let w=1;w<=7;w++)for(let d=0;d<6;d++){const kk=dk(w,d);if(L[kk]){L[kk]=blank();touch(kk)}}render();toast("Cycle erased")});return}
  if(t.id==="cpMd"){copy(md(),"Log");return}
